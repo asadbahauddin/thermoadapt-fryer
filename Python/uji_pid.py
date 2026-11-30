@@ -25,6 +25,7 @@ CUTOFF_ON = bool(int(re.search(r"#define\s+PID_CUTOFF_ENABLE\s+(\d)", SRC).group
 LP, LI, LD = c("PID_DEFAULT_LP"), c("PID_DEFAULT_LI"), c("PID_DEFAULT_LD")
 KP_MAX, KI_MAX, KD_MAX = c("PID_KP_MAX"), c("PID_KI_MAX"), c("PID_KD_MAX")
 FF_PCT, FF_TAU = c("PID_FF_PCT"), c("PID_FF_TAU_S")                   # rev 34
+FF_REV43 = True     # False = aturan FF rev 34-42 (dipakai analisis naskah jurnal: data direkam dgn rev 35-38)
 
 
 class Pid:
@@ -135,7 +136,7 @@ class Pid:
             tf = max((ms - self.ff_ms) / 1000.0, 0.0)
             if t < self.sp_eff - 2.0:                      # rev 43: beban sudah terasa
                 self.ff_dip = True
-            if tf > 5.0 * FF_TAU or (self.ff_dip and t >= self.sp_eff):   # rev 43: suhu pulih -> FF selesai
+            if tf > 5.0 * FF_TAU or (FF_REV43 and self.ff_dip and t >= self.sp_eff):   # rev 43: suhu pulih -> FF selesai
                 self.ff_on = False
             elif t < self.sp_eff:
                 self.ff = FF_PCT * math.exp(-tf / FF_TAU)
